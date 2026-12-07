@@ -8,12 +8,12 @@ const databasePath = process.env.DB_PATH || "data/tasks.db";
 const repository = createTaskRepository(databasePath);
 const app = createApp({ repository });
 const server = app.listen(port, host, () => {
-  console.log(`任务簿已启动：http://localhost:${port}`);
+  console.log(`Bantmetor 已启动：http://localhost:${port}`);
   console.log(`数据库位置：${repository.path}`);
 });
 
 function shutdown(signal) {
-  console.log(`${signal}：正在关闭任务簿……`);
+  console.log(`${signal}：正在关闭 Bantmetor……`);
   server.close(() => {
     repository.close();
     process.exit(0);

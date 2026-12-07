@@ -1,18 +1,13 @@
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#e8eef2" />
-    <title><%= title %> | 任务簿</title>
-    <link rel="stylesheet" href="/styles.css" />
-  </head>
-  <body class="error-page">
-    <main class="error-panel">
-      <p class="section-note">任务簿</p>
+<%- include("partials/head") %>
+    <%- include("partials/site-header") %>
+
+    <main class="error-shell">
+      <p class="section-marker">信号异常</p>
       <h1><%= title %></h1>
       <p><%= message %></p>
-      <a href="/">返回清单</a>
+      <a class="outline-link" href="/blog">返回记录</a>
     </main>
+
+    <%- include("partials/site-footer") %>
   </body>
 </html>

@@ -1,21 +1,21 @@
-# 任务簿
+# Bantmetor
 
-一个用于学习 Node.js Web 部署的最小动态应用。它不使用 WordPress、模板站点或前端框架，代码完全属于这个项目。
+一座带交互黑洞入口的个人记录站。首页使用 Canvas 绘制吸积盘、光子环、星场和鼠标粒子拖尾；点击“进入观测站”后过渡到统一深色配色的博客。
 
-![任务簿页面](artifacts/home-tasks-final.png)
+![黑洞入口](artifacts/blog-redesign/landing-canvas2d.png)
 
-## 当前功能
+![博客首页](artifacts/blog-redesign/blog-desktop.png)
 
-- 新增、编辑、完成和删除任务
-- 使用 Node.js 内置 SQLite 持久保存数据
-- Express + EJS 服务端渲染，无前端构建步骤
-- 支持桌面与手机布局
-- 提供健康检查、输入校验、HTML 转义和基础安全响应头
-- 包含自动化测试、PM2 配置和 Caddy 部署配置
+## 页面
+
+- `/`：交互黑洞入口
+- `/blog`：文章列表与标签筛选
+- `/blog/:slug`：Markdown 文章、目录和阅读进度
+- `/archive`：按年份与标签归档
+- `/about`：站点介绍
+- `/healthz`：服务健康检查
 
 ## 本地运行
-
-需要 Node.js 24 或更高版本。
 
 ```powershell
 cd C:\Users\Admin\Desktop\研讨课论文要求\node-task-app
@@ -23,63 +23,53 @@ npm install
 npm run dev
 ```
 
-浏览器打开 <http://localhost:3000>。
+浏览器打开 <http://localhost:3000>。入口动画位于首页，博客正文可直接通过 `/blog` 访问。
 
-首次运行时会在 `data/tasks.db` 创建数据库。该文件不会提交到 Git。
+## 添加文章
 
-## 常用命令
-
-```powershell
-npm run dev
-npm start
-npm test
-node scripts/backup-db.mjs
-```
-
-`npm run dev` 会在代码变化后自动重启。按 `Ctrl+C` 停止。
-
-## 环境配置
-
-复制 `.env.example` 为 `.env` 后可修改：
+在 `content/posts/` 新建 `.md` 文件，文件名会成为 URL：
 
 ```text
-HOST=0.0.0.0
-PORT=3000
-DB_PATH=data/tasks.db
+content/posts/my-note.md -> /blog/my-note
 ```
 
-没有 `.env` 时也会使用上述默认值。
+文件头格式：
 
-## 路由
+```markdown
+---
+title: "文章标题"
+date: "2026-12-08"
+description: "列表页摘要"
+tags:
+  - 笔记
+featured: false
+draft: false
+---
 
-| 方法与路径 | 作用 |
-| --- | --- |
-| `GET /` | 显示任务清单 |
-| `POST /tasks` | 新增任务 |
-| `POST /tasks/:id/toggle` | 切换完成状态 |
-| `POST /tasks/:id/edit` | 修改任务 |
-| `POST /tasks/:id/delete` | 删除任务 |
-| `GET /healthz` | 返回服务健康状态 |
+从这里开始写正文。
+```
 
-## 代码结构
+标题、日期、摘要、标签和正文会自动进入列表、归档、文章目录与阅读时间计算。草稿设置 `draft: true` 后不会显示。
 
-- `src/server.js`：启动 HTTP 服务并处理退出
-- `src/app.js`：路由、输入校验和页面渲染
-- `src/db.js`：SQLite 初始化和数据操作
-- `views/`：EJS 页面
-- `public/`：样式和少量浏览器交互
-- `deploy/`：Linux 上线配置
-- `docs/学习指南.md`：九课逐步学习路线
-- `docs/前四课框架导读.md`：先讲全局位置，再讲每个功能
-- `docs/前四课通俗讲义.md`：用具体操作顺序重新讲解前四课
-- `docs/前四课扩展讲义.md`：离线阅读的前四课基础原理扩展
-- `docs/后五课框架导读.md`：从本地程序到线上服务的整体结构
-- `docs/后五课通俗讲义.md`：用具体上线场景讲解第 5–9 课
-- `docs/后五课扩展讲义.md`：安全、Linux、部署、HTTPS 与运维基础
-- `docs/部署手册.md`：云服务器、域名、HTTPS 和备份
+## 视觉与交互
 
-## 重要限制
+- 入口和博客共用深色、暖金色、冷蓝色和细线体系
+- 页面区块不使用圆角卡片，只有确实需要的元素使用小圆角
+- 文章列表采用纵向编排与横线分隔，不使用卡片网格
+- 手机降低粒子数量并调整黑洞位置
+- 支持键盘进入、`prefers-reduced-motion` 和直接访问 `/blog`
+- Canvas 不可用时仍有可读的深色 CSS 背景和进入链接
 
-第一版按学习计划不设置账号和登录。部署到公网后，任何知道地址的人都能查看和修改任务，因此不要先存入隐私或重要数据。上线后应先把它当作公开演示项目，再学习增加单管理员密码或多用户系统。
+## 测试
 
-完整操作顺序见 [学习指南](docs/学习指南.md)，云服务器配置见 [部署手册](docs/部署手册.md)。
+```powershell
+npm test
+```
+
+测试覆盖入口、博客列表、文章、标签、归档、关于页、404、健康检查和隐私响应头。
+
+## 搜索与访问
+
+页面返回 `X-Robots-Tag: noindex, nofollow`，并提供禁止抓取的 `robots.txt`。这只能降低被搜索引擎收录的概率，不能限制知道 IP 的人访问。当前没有登录系统，不能存放隐私内容。
+
+生产配置位于 `deploy/`，云服务器操作见 [部署手册](docs/部署手册.md)。

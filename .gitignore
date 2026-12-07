@@ -5,6 +5,8 @@ data/*.db-shm
 data/*.db-wal
 backups/*.db
 task-ledger-release.tar.gz
+artifacts/black-hole-research/
+artifacts/blog-template-research/
 npm-debug.log*
 .DS_Store
 Thumbs.db
