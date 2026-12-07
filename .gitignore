@@ -7,6 +7,16 @@ backups/*.db
 task-ledger-release.tar.gz
 artifacts/black-hole-research/
 artifacts/blog-template-research/
+artifacts/blog-redesign/article-desktop.png
+!artifacts/blog-redesign/article-desktop.png
+artifacts/blog-redesign/landing-bright-2.png
+artifacts/blog-redesign/landing-bright-dragged.png
+artifacts/blog-redesign/landing-bright.png
+artifacts/blog-redesign/landing-canvas-only.png
+artifacts/blog-redesign/landing-desktop.png
+artifacts/blog-redesign/landing-dragged.png
+artifacts/blog-redesign/landing-final-dragged.png
+artifacts/blog-redesign/landing-final.png
 npm-debug.log*
 .DS_Store
 Thumbs.db
