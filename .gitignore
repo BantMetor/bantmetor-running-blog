@@ -4,6 +4,7 @@ data/*.db
 data/*.db-shm
 data/*.db-wal
 backups/*.db
+task-ledger-release.tar.gz
 npm-debug.log*
 .DS_Store
 Thumbs.db
