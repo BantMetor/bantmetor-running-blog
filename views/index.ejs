@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e8eef2" />
+    <meta
+      name="description"
+      content="一个用 Node.js、Express 和 SQLite 构建的个人任务清单。"
+    />
+    <title>任务簿</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="wordmark" href="/" aria-label="任务簿首页">
+          <span class="wordmark-mark" aria-hidden="true"></span>
+          任务簿
+        </a>
+        <p class="current-date">
+          <span class="date-full"><%= currentDate %></span>
+          <span class="date-short"><%= currentDateShort %></span>
+        </p>
+      </header>
+
+      <main class="workspace">
+        <aside class="overview" aria-labelledby="overview-title">
+          <div class="overview-copy">
+            <p class="section-note">当前清单</p>
+            <h1 id="overview-title">
+              <span>把下一件事</span>
+              <span>写清楚。</span>
+            </h1>
+            <p class="overview-description">
+              记下来，完成它。这个页面会把每次改动保存在服务器里。
+            </p>
+          </div>
+
+          <section class="progress-panel" aria-label="清单进度">
+            <div class="progress-figure" style="--progress: <%= progress %>;">
+              <div class="progress-figure-inner">
+                <strong><%= progress %></strong><span>%</span>
+              </div>
+            </div>
+            <div class="progress-copy">
+              <p>
+                <strong><%= remaining %></strong>
+                <%= remaining === 1 ? "项待完成" : "项待完成" %>
+              </p>
+              <span>已完成 <%= completed %> / <%= total %></span>
+            </div>
+          </section>
+
+          <p class="overview-footnote">
+            <% if (total === 0) { %>
+              清单还是空的。从右边写下第一件事。
+            <% } else if (remaining === 0) { %>
+              今天的清单已经清零。
+            <% } else { %>
+              先从最小的一步开始。
+            <% } %>
+          </p>
+        </aside>
+
+        <section class="task-board" aria-labelledby="task-list-title">
+          <div class="board-heading">
+            <div>
+              <p class="section-note">清单内容</p>
+              <h2 id="task-list-title">待办与完成</h2>
+            </div>
+            <span class="task-count"><%= total %> 项</span>
+          </div>
+
+          <% if (error) { %>
+            <div class="message message-error" role="alert"><%= error %></div>
+          <% } %>
+          <% if (notice) { %>
+            <div class="message message-success" role="status"><%= notice %></div>
+          <% } %>
+
+          <form class="add-task" action="/tasks" method="post">
+            <label for="task-title">下一件事</label>
+            <div class="add-task-row">
+              <input
+                id="task-title"
+                name="title"
+                type="text"
+                maxlength="120"
+                autocomplete="off"
+                placeholder="例如：完成课程报告的提纲"
+                required
+              />
+              <button type="submit">加入清单</button>
+            </div>
+          </form>
+
+          <% if (tasks.length === 0) { %>
+            <div class="empty-state">
+              <span aria-hidden="true">＋</span>
+              <h3>从一件具体的小事开始</h3>
+              <p>写下完成后可以判断“已经做完”的任务，而不是模糊的愿望。</p>
+            </div>
+          <% } else { %>
+            <ol class="task-list">
+              <% tasks.forEach((task, index) => { %>
+                <li class="task <%= task.completed ? "is-complete" : "" %>">
+                  <span class="task-index" aria-hidden="true">
+                    <%= String(index + 1).padStart(2, "0") %>
+                  </span>
+
+                  <form
+                    class="toggle-form"
+                    action="/tasks/<%= task.id %>/toggle"
+                    method="post"
+                  >
+                    <button
+                      class="toggle-button"
+                      type="submit"
+                      aria-label="<%= task.completed ? "标记为未完成" : "标记为已完成" %>"
+                      title="<%= task.completed ? "标记为未完成" : "标记为已完成" %>"
+                    >
+                      <span aria-hidden="true"></span>
+                    </button>
+                  </form>
+
+                  <div class="task-content">
+                    <details>
+                      <summary>
+                        <span class="task-title"><%= task.title %></span>
+                        <span class="edit-hint">编辑</span>
+                      </summary>
+                      <form
+                        class="edit-form"
+                        action="/tasks/<%= task.id %>/edit"
+                        method="post"
+                      >
+                        <label for="title-<%= task.id %>">修改任务内容</label>
+                        <div class="edit-row">
+                          <input
+                            id="title-<%= task.id %>"
+                            name="title"
+                            type="text"
+                            maxlength="120"
+                            value="<%= task.title %>"
+                            required
+                          />
+                          <button type="submit">保存修改</button>
+                        </div>
+                      </form>
+                    </details>
+                    <p class="task-meta">
+                      <%= task.completed ? "已完成" : "待完成" %>
+                      <span aria-hidden="true">/</span>
+                      创建于 <%= task.createdLabel %>
+                    </p>
+                  </div>
+
+                  <form
+                    class="delete-form"
+                    action="/tasks/<%= task.id %>/delete"
+                    method="post"
+                    data-confirm="确定删除“<%= task.title %>”吗？"
+                  >
+                    <button type="submit" aria-label="删除任务：<%= task.title %>">
+                      删除
+                    </button>
+                  </form>
+                </li>
+              <% }) %>
+            </ol>
+          <% } %>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>Node.js / Express / SQLite</span>
+        <span>个人学习项目</span>
+      </footer>
+    </div>
+  </body>
+</html>

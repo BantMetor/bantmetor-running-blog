@@ -1,0 +1,23 @@
+const path = require("node:path");
+
+const projectRoot = path.join(__dirname, "..");
+
+module.exports = {
+  apps: [
+    {
+      name: "task-ledger",
+      script: "src/server.js",
+      cwd: projectRoot,
+      instances: 1,
+      autorestart: true,
+      max_memory_restart: "256M",
+      time: true,
+      env: {
+        NODE_ENV: "production",
+        HOST: "0.0.0.0",
+        PORT: "3000",
+        DB_PATH: path.join(projectRoot, "data", "tasks.db"),
+      },
+    },
+  ],
+};
