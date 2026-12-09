@@ -40,27 +40,7 @@
 
 文章内容仍来自 `content/posts/*.md`。Markdown 支持 GFM 表格与代码块，LaTeX 支持 `$...$`、`$$...$$`、`\(...\)` 和 `\[...\]`；互动数据保存在 SQLite。
 
-## 配置管理员
 
-复制配置：
-
-```powershell
-Copy-Item .env.example .env
-```
-
-在 `.env` 中设置：
-
-```text
-ADMIN_USERNAME=你的管理员用户名
-ADMIN_PASSWORD=至少十个字符的强密码
-SESSION_DAYS=7
-```
-
-应用启动时会创建管理员，或者同步该管理员的最新密码。密码使用 Node.js `scrypt` 哈希后存入数据库，`.env` 不提交 Git。
-
-如果未配置管理员，普通注册、点赞和评论仍可使用，但没有人能跨账号移除评论。
-
-> 当前线上入口仍是 HTTP。HTTP 只能用于内部测试；不要在未启用 HTTPS 时公开邀请他人注册或使用常用密码。
 
 ## 本地运行
 
@@ -117,30 +97,3 @@ npm test
 
 测试覆盖入口、博客列表、文章、标签、归档、关于页、404、健康检查、隐私响应头、AI Key Cookie 隔离、CSRF 和模拟对话。
 
-## 搜索与访问
-
-页面返回 `X-Robots-Tag: noindex, nofollow`，并提供禁止抓取的 `robots.txt`。这只能降低被搜索引擎收录的概率，不能限制知道 IP 的人访问。
-
-认证与互动已包含：
-
-- 密码哈希；
-- 数据库会话；
-- HttpOnly Cookie；
-- CSRF 表单令牌；
-- 登录失败次数限制；
-- 评论长度和发送频率限制；
-- EJS 自动转义和参数化 SQL；
-- 本人/管理员评论移除权限。
-
-生产配置位于 `deploy/`。新 Agent 接手发布时，先阅读
-[新 Agent 部署交接说明](docs/新Agent部署交接说明.md)；云服务器背景操作见
-[部署手册](docs/部署手册.md)。
-
-已经掌握原九课、希望进一步理解当前全站实现时，从
-[Bantmetor 全站进阶课程大纲](docs/Bantmetor进阶课程大纲.md)开始，配套材料包括：
-
-- [进阶拓展讲义](docs/Bantmetor进阶拓展讲义.md)
-- [进阶通俗讲义](docs/Bantmetor进阶通俗讲义.md)
-- [进阶框架导读](docs/Bantmetor进阶框架导读.md)
-- [底层代码精读](docs/Bantmetor底层代码精读.md)
-- [域名与 HTTPS 上线细节](docs/域名与HTTPS上线细节.md)
