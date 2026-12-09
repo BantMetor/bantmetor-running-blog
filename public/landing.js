@@ -28,12 +28,30 @@ let animationFrame = 0;
 let stars = [];
 let diskParticles = [];
 let pointerParticles = [];
+let currentTheme =
+  document.documentElement.dataset.theme === "light" ? "light" : "dark";
 
 function randomBetween(min, max) {
   return min + Math.random() * (max - min);
 }
 
 function particleColor(radiusRatio) {
+  if (currentTheme === "light") {
+    if (radiusRatio < 0.18) {
+      return "255, 244, 190";
+    }
+
+    if (radiusRatio < 0.52) {
+      return "255, 184, 56";
+    }
+
+    if (radiusRatio < 0.78) {
+      return "244, 124, 28";
+    }
+
+    return "218, 95, 21";
+  }
+
   if (radiusRatio < 0.18) {
     return "255, 239, 207";
   }
@@ -108,8 +126,9 @@ function drawBackground(time) {
     return;
   }
 
+  const isLight = currentTheme === "light";
   gravityContext.globalCompositeOperation = "source-over";
-  gravityContext.fillStyle = "#050506";
+  gravityContext.fillStyle = isLight ? "#f7f2e9" : "#050506";
   gravityContext.fillRect(0, 0, width, height);
 
   const warmNebula = gravityContext.createRadialGradient(
@@ -120,9 +139,18 @@ function drawBackground(time) {
     centerY + height * 0.12,
     Math.max(width, height) * 0.58,
   );
-  warmNebula.addColorStop(0, "rgba(95, 25, 18, 0.18)");
-  warmNebula.addColorStop(0.46, "rgba(35, 10, 18, 0.08)");
-  warmNebula.addColorStop(1, "rgba(5, 5, 6, 0)");
+  warmNebula.addColorStop(
+    0,
+    isLight ? "rgba(255, 187, 55, 0.19)" : "rgba(95, 25, 18, 0.18)",
+  );
+  warmNebula.addColorStop(
+    0.46,
+    isLight ? "rgba(245, 211, 142, 0.08)" : "rgba(35, 10, 18, 0.08)",
+  );
+  warmNebula.addColorStop(
+    1,
+    isLight ? "rgba(247, 242, 233, 0)" : "rgba(5, 5, 6, 0)",
+  );
   gravityContext.fillStyle = warmNebula;
   gravityContext.fillRect(0, 0, width, height);
 
@@ -134,16 +162,26 @@ function drawBackground(time) {
     height * 0.24,
     Math.max(width, height) * 0.36,
   );
-  coldNebula.addColorStop(0, "rgba(38, 74, 102, 0.1)");
-  coldNebula.addColorStop(1, "rgba(5, 5, 6, 0)");
+  coldNebula.addColorStop(
+    0,
+    isLight ? "rgba(74, 151, 167, 0.06)" : "rgba(38, 74, 102, 0.1)",
+  );
+  coldNebula.addColorStop(
+    1,
+    isLight ? "rgba(247, 242, 233, 0)" : "rgba(5, 5, 6, 0)",
+  );
   gravityContext.fillStyle = coldNebula;
   gravityContext.fillRect(0, 0, width, height);
 
   for (const star of stars) {
     const twinkle = 0.65 + 0.35 * Math.sin(time * 0.0007 + star.phase);
-    gravityContext.fillStyle = star.cold
-      ? `rgba(136, 205, 255, ${star.alpha * twinkle})`
-      : `rgba(255, 237, 211, ${star.alpha * twinkle})`;
+    gravityContext.fillStyle = isLight
+      ? star.cold
+        ? `rgba(92, 139, 145, ${star.alpha * twinkle * 0.5})`
+        : `rgba(174, 105, 32, ${star.alpha * twinkle * 0.55})`
+      : star.cold
+        ? `rgba(136, 205, 255, ${star.alpha * twinkle})`
+        : `rgba(255, 237, 211, ${star.alpha * twinkle})`;
     gravityContext.fillRect(star.x, star.y, star.size, star.size);
   }
 }
@@ -153,6 +191,7 @@ function drawDisk(time) {
     return;
   }
 
+  const isLight = currentTheme === "light";
   const tilt = 0.215 + pointer.y * 0.055;
   const spin = pointer.x * 0.18 + time * 0.000012;
   const rotationCosine = Math.cos(spin);
@@ -166,10 +205,22 @@ function drawDisk(time) {
     centerY,
     Math.min(width, height) * 0.52,
   );
-  halo.addColorStop(0, "rgba(255, 161, 91, 0.2)");
-  halo.addColorStop(0.28, "rgba(197, 51, 48, 0.1)");
-  halo.addColorStop(0.72, "rgba(96, 31, 94, 0.035)");
-  halo.addColorStop(1, "rgba(5, 5, 6, 0)");
+  halo.addColorStop(
+    0,
+    isLight ? "rgba(255, 215, 102, 0.36)" : "rgba(255, 161, 91, 0.2)",
+  );
+  halo.addColorStop(
+    0.28,
+    isLight ? "rgba(255, 159, 43, 0.2)" : "rgba(197, 51, 48, 0.1)",
+  );
+  halo.addColorStop(
+    0.72,
+    isLight ? "rgba(244, 124, 28, 0.05)" : "rgba(96, 31, 94, 0.035)",
+  );
+  halo.addColorStop(
+    1,
+    isLight ? "rgba(247, 242, 233, 0)" : "rgba(5, 5, 6, 0)",
+  );
   gravityContext.fillStyle = halo;
   gravityContext.fillRect(0, 0, width, height);
 
@@ -213,10 +264,22 @@ function drawDisk(time) {
     centerY,
     Math.min(width, height) * 0.29,
   );
-  diskGlow.addColorStop(0, "rgba(255, 235, 202, 0.54)");
-  diskGlow.addColorStop(0.35, "rgba(255, 109, 43, 0.32)");
-  diskGlow.addColorStop(0.72, "rgba(145, 42, 114, 0.12)");
-  diskGlow.addColorStop(1, "rgba(5, 5, 6, 0)");
+  diskGlow.addColorStop(
+    0,
+    isLight ? "rgba(255, 251, 217, 0.78)" : "rgba(255, 235, 202, 0.54)",
+  );
+  diskGlow.addColorStop(
+    0.35,
+    isLight ? "rgba(255, 179, 42, 0.44)" : "rgba(255, 109, 43, 0.32)",
+  );
+  diskGlow.addColorStop(
+    0.72,
+    isLight ? "rgba(231, 104, 23, 0.12)" : "rgba(145, 42, 114, 0.12)",
+  );
+  diskGlow.addColorStop(
+    1,
+    isLight ? "rgba(247, 242, 233, 0)" : "rgba(5, 5, 6, 0)",
+  );
   gravityContext.fillStyle = diskGlow;
   gravityContext.fillRect(0, 0, width, height);
 
@@ -224,12 +287,32 @@ function drawDisk(time) {
   const coreRadius = Math.min(width, height) * (0.105 + 0.005 * Math.sin(time * 0.001));
   gravityContext.beginPath();
   gravityContext.arc(centerX, centerY, coreRadius * 0.95, 0, Math.PI * 2);
-  gravityContext.fillStyle = "#010102";
+
+  if (isLight) {
+    const sunCore = gravityContext.createRadialGradient(
+      centerX - coreRadius * 0.28,
+      centerY - coreRadius * 0.3,
+      coreRadius * 0.08,
+      centerX,
+      centerY,
+      coreRadius,
+    );
+    sunCore.addColorStop(0, "#fffbe1");
+    sunCore.addColorStop(0.42, "#ffe08a");
+    sunCore.addColorStop(0.76, "#f7a72a");
+    sunCore.addColorStop(1, "#df6818");
+    gravityContext.fillStyle = sunCore;
+  } else {
+    gravityContext.fillStyle = "#010102";
+  }
+
   gravityContext.fill();
 
   gravityContext.globalCompositeOperation = "lighter";
   gravityContext.save();
-  gravityContext.shadowColor = "rgba(255, 154, 91, 0.9)";
+  gravityContext.shadowColor = isLight
+    ? "rgba(242, 125, 25, 0.65)"
+    : "rgba(255, 154, 91, 0.9)";
   gravityContext.shadowBlur = 22;
   gravityContext.beginPath();
   gravityContext.ellipse(
@@ -241,13 +324,17 @@ function drawDisk(time) {
     0,
     Math.PI * 2,
   );
-  gravityContext.strokeStyle = "rgba(255, 224, 184, 0.9)";
+  gravityContext.strokeStyle = isLight
+    ? "rgba(224, 106, 21, 0.62)"
+    : "rgba(255, 224, 184, 0.9)";
   gravityContext.lineWidth = 1.4;
   gravityContext.stroke();
   gravityContext.restore();
 
   gravityContext.save();
-  gravityContext.shadowColor = "rgba(255, 100, 51, 0.8)";
+  gravityContext.shadowColor = isLight
+    ? "rgba(235, 118, 24, 0.55)"
+    : "rgba(255, 100, 51, 0.8)";
   gravityContext.shadowBlur = 36;
   gravityContext.beginPath();
   gravityContext.ellipse(
@@ -259,7 +346,9 @@ function drawDisk(time) {
     Math.PI * 1.04,
     Math.PI * 1.96,
   );
-  gravityContext.strokeStyle = "rgba(255, 158, 92, 0.7)";
+  gravityContext.strokeStyle = isLight
+    ? "rgba(216, 94, 18, 0.58)"
+    : "rgba(255, 158, 92, 0.7)";
   gravityContext.lineWidth = 2.1;
   gravityContext.stroke();
   gravityContext.restore();
@@ -278,7 +367,14 @@ function spawnPointerParticle(event, speed) {
     vx: randomBetween(-0.4, 0.4) + speed.x * 0.03,
     vy: randomBetween(-0.4, 0.4) + speed.y * 0.03,
     size: randomBetween(0.6, 1.8),
-    color: cold ? "115, 205, 255" : "255, 147, 85",
+    color:
+      currentTheme === "light"
+        ? cold
+          ? "233, 159, 33"
+          : "255, 190, 66"
+        : cold
+          ? "115, 205, 255"
+          : "255, 147, 85",
     life,
     maxLife: life,
   });
@@ -435,6 +531,15 @@ function boot() {
     if (!reducedMotion.matches) {
       lastFrame = performance.now();
       animationFrame = requestAnimationFrame(render);
+    }
+  });
+
+  document.addEventListener("themechange", (event) => {
+    currentTheme = event.detail.theme === "light" ? "light" : "dark";
+    buildDisk();
+
+    if (reducedMotion.matches) {
+      render(performance.now());
     }
   });
 }

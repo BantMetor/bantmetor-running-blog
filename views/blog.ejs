@@ -12,6 +12,10 @@
         </p>
       </section>
 
+      <% if (notice) { %>
+        <p class="page-notice" role="status"><%= notice %></p>
+      <% } %>
+
       <% if (leadPost) { %>
         <section class="lead-entry" aria-labelledby="lead-entry-title">
           <div class="entry-meta">
@@ -74,6 +78,6 @@
     </main>
 
     <%- include("partials/site-footer") %>
-    <script src="/site.js" defer></script>
+    <script src="/site.js?v=<%= stylesVersion %>" defer></script>
   </body>
 </html>

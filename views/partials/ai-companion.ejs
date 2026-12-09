@@ -1,0 +1,173 @@
+<section
+  class="ai-companion"
+  data-ai-companion
+  data-user-id="<%= currentUser ? currentUser.id : "" %>"
+  data-username="<%= currentUser ? currentUser.username : "" %>"
+  data-authenticated="<%= currentUser ? "true" : "false" %>"
+  data-secure="<%= aiTransportSecure ? "true" : "false" %>"
+  data-allowed="<%= aiTransportAllowed ? "true" : "false" %>"
+  data-csrf="<%= csrfToken %>"
+  aria-label="御姐 AI 分身"
+>
+  <section
+    class="ai-panel"
+    id="ai-companion-panel"
+    data-ai-panel
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="ai-panel-title"
+    hidden
+  >
+    <header class="ai-panel-header">
+      <div>
+        <p class="ai-panel-kicker">公开 AI 分身</p>
+        <h2 id="ai-panel-title">御姐</h2>
+      </div>
+      <button
+        class="ai-icon-button"
+        type="button"
+        data-ai-close
+        aria-label="关闭 AI 对话"
+        title="关闭"
+      >
+        ×
+      </button>
+    </header>
+
+    <p class="ai-privacy-note">
+      我是御姐，一个公开 AI 角色，不是真实人物。消息会发送给 AI 服务商；本站不保存 API Key
+      或聊天记录。
+    </p>
+
+    <div class="ai-loading" data-ai-loading role="status">
+      正在确认对话状态……
+    </div>
+
+    <div class="ai-warning" data-ai-insecure role="alert" hidden>
+      当前页面不是 HTTPS。为避免 API Key 在传输中泄露，设置和聊天已停用。
+    </div>
+
+    <% if (!currentUser) { %>
+      <section class="ai-access" data-ai-guest>
+        <p class="ai-access-mark">需要观测身份</p>
+        <h3>登录后再开始对话</h3>
+        <p>
+          API Key 和聊天记录需要按账号隔离。登录不会改变文章阅读权限。
+        </p>
+        <a
+          class="ai-primary-link"
+          href="/login?next=<%= encodeURIComponent(currentUrl) %>"
+        >登录并开始对话</a>
+      </section>
+    <% } else { %>
+      <section class="ai-access" data-ai-guest hidden>
+        <p>登录后才能使用 AI 分身。</p>
+      </section>
+    <% } %>
+
+    <section class="ai-key-setup" data-ai-setup hidden>
+        <div class="ai-section-heading">
+          <p class="ai-access-mark">连接你的 API</p>
+          <h3>配置密钥</h3>
+        </div>
+        <p>
+          填入你自己的 DeepSeek API Key。它会写入
+          <strong>HttpOnly、SameSite=Strict</strong> Cookie，JavaScript
+          无法读取，也不会保存在本站数据库。
+        </p>
+        <form data-ai-key-form>
+          <label for="ai-api-key">API Key</label>
+          <input
+            id="ai-api-key"
+            name="apiKey"
+            type="password"
+            minlength="20"
+            maxlength="300"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="sk-…"
+            required
+          />
+          <p class="ai-field-note">
+            密钥只随聊天请求发送到你自己的浏览器与本站服务器。正式环境应使用
+            HTTPS；当前临时测试模式虽可提交，但会明文传输。
+          </p>
+          <p class="ai-form-error" data-ai-key-error role="alert" hidden></p>
+          <div class="ai-form-actions">
+            <button class="ai-primary-button" type="submit">保存并开始</button>
+            <button class="ai-text-button" type="button" data-ai-cancel-setup>
+              取消
+            </button>
+          </div>
+        </form>
+    </section>
+
+    <section class="ai-chat" data-ai-chat hidden>
+        <div class="ai-chat-status">
+          <span data-ai-provider>AI</span>
+          <span data-ai-model></span>
+        </div>
+        <div
+          class="ai-transcript"
+          data-ai-transcript
+          role="log"
+          aria-live="polite"
+          aria-relevant="additions"
+        ></div>
+        <form class="ai-chat-form" data-ai-chat-form>
+          <label class="visually-hidden" for="ai-chat-message">发送消息</label>
+          <textarea
+            id="ai-chat-message"
+            data-ai-message
+            maxlength="1600"
+            rows="3"
+            placeholder="问一件具体的事……"
+            required
+          ></textarea>
+          <div class="ai-compose-actions">
+            <span data-ai-compose-note>Enter 发送，Shift+Enter 换行</span>
+            <button class="ai-send-button" type="submit" data-ai-send>
+              发送
+            </button>
+          </div>
+          <p class="ai-form-error" data-ai-chat-error role="alert" hidden></p>
+        </form>
+        <footer class="ai-chat-footer">
+          <span>聊天只保存在当前账号、当前标签页</span>
+          <div>
+            <button type="button" data-ai-clear>清空对话</button>
+            <button type="button" data-ai-remove-key>移除 Key</button>
+            <button type="button" data-ai-settings>更换 Key</button>
+          </div>
+        </footer>
+    </section>
+  </section>
+
+  <div class="ai-mascot-dock" data-ai-dock>
+    <span class="ai-mascot-hint" data-ai-hint aria-hidden="true">
+      点我聊聊
+    </span>
+    <button
+      class="ai-mascot"
+      type="button"
+      data-ai-toggle
+      aria-controls="ai-companion-panel"
+      aria-expanded="false"
+      aria-label="打开御姐 AI 分身"
+      title="拖动调整位置；点击开始对话"
+    >
+      <img
+        data-ai-mascot
+        alt=""
+        src="/ai/mascots/deepseek.webp"
+        width="440"
+        height="760"
+        decoding="async"
+        draggable="false"
+      />
+      <span class="ai-mascot-tag" aria-hidden="true">AI</span>
+    </button>
+  </div>
+</section>
+<script src="/ai-companion.js?v=<%= aiCompanionVersion %>" defer></script>

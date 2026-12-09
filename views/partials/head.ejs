@@ -7,6 +7,13 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="<%= pageDescription %>" />
     <title><%= pageTitle ? `${pageTitle} / ${siteName}` : siteName %></title>
-    <link rel="stylesheet" href="/styles.css" />
+    <script src="/theme.js?v=<%= stylesVersion %>"></script>
+    <link rel="stylesheet" href="/styles.css?v=<%= stylesVersion %>" />
+    <% if (bodyClass === "page-article") { %>
+      <link
+        rel="stylesheet"
+        href="/vendor/katex/katex.min.css?v=<%= stylesVersion %>"
+      />
+    <% } %>
   </head>
   <body class="<%= bodyClass %>">
